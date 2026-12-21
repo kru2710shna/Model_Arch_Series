@@ -1,0 +1,15 @@
+Tensor parallelism splits a single layer across several GPUs. Each GPU holds one slice of every weight matrix, computes its share of the matrix multiply, and then the GPUs exchange partial results with an all-reduce. Tensor parallelism works best inside one server, where the GPUs are linked by fast NVLink connections.
+
+Pipeline parallelism splits the model by depth. The first GPU holds the first group of layers, the second GPU holds the next group, and so on. A batch is cut into micro-batches so that every stage of the pipeline stays busy. The idle time at the start and end of each batch is called the pipeline bubble.
+
+Data parallelism copies the whole model to every GPU. Each copy reads a different slice of the batch, computes its own gradients, and then all copies average their gradients with an all-reduce before the optimizer step. Data parallelism is the simplest way to scale, but every GPU must hold the full model, its gradients, and its optimizer state.
+
+Fully sharded data parallelism fixes that memory problem. Each GPU stores only a shard of the weights, gradients, and optimizer state. Before a layer runs, the GPUs all-gather the full weights for that layer, use them, and then free them again. After the backward pass, a reduce-scatter leaves each GPU with only the gradient shard it owns.
+
+Expert parallelism is used for mixture-of-experts models. Each GPU holds a few of the experts. A router picks the best experts for every token, and an all-to-all exchange sends each token to the GPU that holds its experts and then brings the results back.
+
+Context parallelism splits a very long sequence across GPUs. Each GPU holds one chunk of the tokens, and the GPUs pass keys and values around a ring so that every query can still attend to every earlier token.
+
+Megatron Core combines all of these. Tensor parallelism runs inside a server, pipeline parallelism runs across servers, data parallelism multiplies the whole setup, and expert and context parallelism are added when the model or the sequence demands it. Choosing the right mix is the art of training a large model.
+
+Tensor parallelism splits a single layer across several GPUs. Pipeline parallelism splits the model by depth. Data parallelism copies the whole model to every GPU. Fully sharded data parallelism shards the weights, gradients, and optimizer state. Expert parallelism spreads the experts. Context parallelism spreads the sequence. Megatron Core combines all of these.

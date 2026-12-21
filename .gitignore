@@ -1,0 +1,12 @@
+# generated tiny reference models (recreate with reference.py)
+tiny_*/
+*.safetensors
+
+# Python / OS junk
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# in progress, push later
+level4_deepseek_v3/
